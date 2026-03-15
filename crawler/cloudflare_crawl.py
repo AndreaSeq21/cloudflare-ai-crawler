@@ -61,7 +61,11 @@ def start_crawl(url: str, limit: int = 5, depth: int = 1) -> str:
         if not data.get("success"):
             raise Exception(f"API Error: {data.get('errors', 'Unknown error')}")
 
-        crawl_id = data["result"]["id"]
+        # The result is the crawl ID string directly
+        crawl_id = data.get("result")
+        if isinstance(crawl_id, dict):
+            crawl_id = crawl_id.get("id")
+        
         logger.info(f"Crawl started with ID: {crawl_id}")
         return crawl_id
 
