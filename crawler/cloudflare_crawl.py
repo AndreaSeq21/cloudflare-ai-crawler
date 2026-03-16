@@ -188,12 +188,23 @@ def crawl_and_process(url: str, limit: int = 5) -> list:
 
 
 if __name__ == "__main__":
-    # Example usage
+    # Get URL and limit from user input
     try:
-        url = "https://docs.python.org"
-        logger.info(f"Starting crawl example for {url}")
+        url = input("Enter the URL to crawl: ").strip()
+        if not url:
+            logger.error("URL cannot be empty")
+            exit(1)
+        
+        # Validate URL has protocol
+        if not url.startswith(("http://", "https://")):
+            url = "https://" + url
+        
+        limit_input = input("Enter the number of pages to crawl (default: 3): ").strip()
+        limit = int(limit_input) if limit_input else 3
+        
+        logger.info(f"Starting crawl for {url} with limit={limit}")
 
-        crawl_id = start_crawl(url, limit=3)
+        crawl_id = start_crawl(url, limit=limit)
         pages = get_results(crawl_id)
 
         logger.info(f"\n{'='*60}")
@@ -208,5 +219,9 @@ if __name__ == "__main__":
             logger.info(f"Content: {content_preview}...")
             logger.info(f"{'-'*60}\n")
 
+    except ValueError:
+        logger.error("Invalid limit. Please enter a valid number.")
+        exit(1)
     except Exception as e:
-        logger.error(f"Example failed: {e}")
+        logger.error(f"Crawl failed: {e}")
+        exit(1)
